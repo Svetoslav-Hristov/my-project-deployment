@@ -1,0 +1,55 @@
+
+services:
+    
+   frontend:
+      image: easyrider79/goals-frontend:V1
+      build: ./frontend
+      ports : 
+         - 3000:3000
+      
+      networks:
+         - goals_network
+      
+      volumes:
+         - ./frontend/src:/app/src
+      depends_on:
+      - backend
+   
+   backend:
+       image: easyrider79/goals-backend:V1
+       build: ./backend
+       ports: 
+          - 80:80
+       
+       environment:
+           MONGODB_USERNAME: root
+           MONGODB_PASSWORD: my_secret_password123!
+       networks:
+         - goals_network
+       volumes:
+          -  logs:/app/logs
+         
+       depends_on:
+           - mongodb
+
+  
+   mongodb:
+      image: mongo:4.4
+      restart: always
+      environment:
+          MONGO_INITDB_ROOT_USERNAME: root
+          MONGO_INITDB_ROOT_PASSWORD: my_secret_password123!
+      volumes:
+         - data:/data/db
+      networks:
+        - goals_network
+
+
+volumes:
+  logs:
+  data:
+
+networks:
+   goals_network:
+
+     
